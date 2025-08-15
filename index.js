@@ -31,6 +31,8 @@ async function run() {
         const coffeeStore = client.db("coffeeDB");
         const coffeeStoreCollection = coffeeStore.collection("allCoffee");
 
+        const userCollections = client.db('coffeeDB').collection('assUser')
+
         app.get('/coffees', async (req, res) => {
             const cursor = coffeeStoreCollection.find();
             const result = await cursor.toArray();
@@ -79,6 +81,35 @@ async function run() {
             const result = await coffeeStoreCollection.deleteOne(query);
             res.send(result);
         })
+
+        // Users related api
+
+        app.get('/users', async (req, res) => {
+            const cursor = userCollections.find();
+            const result = await cursor.toArray();
+            res.send(result);
+        })
+
+        app.post('/users', async (req, res) => {
+            const newUser = req.body;
+            const result = await userCollections.insertOne(newUser);
+            res.send(result);
+        })
+
+        app.patch('/users', async (req, res) => {
+            const email = req.body.email;
+            const filter = { email };
+            const updateDoc = {
+                $set: {
+                    lastSignInTime: req.body?.lastSignInTime,
+                }
+            }
+            const result = await userCollections.updateOne(filter, updateDoc);
+            res.send(result);
+        })
+
+
+
         // Send a ping to confirm a successful connection
         await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
